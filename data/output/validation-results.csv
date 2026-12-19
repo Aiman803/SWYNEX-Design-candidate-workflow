@@ -1,0 +1,4 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,Valid input and successful status update,Validation passed and status changed to open,PASS,npm test output
+T02,Missing or empty input,Missing application ID rejected,Validation rejected missing application ID,PASS,npm test output
+T03,Constraint violation,Viewer cannot change application status,Unauthorized transition rejected and status remained pending,PASS,npm test output
