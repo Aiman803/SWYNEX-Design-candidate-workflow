@@ -1,4 +1,6 @@
 test_id,test_case,expected,observed,pass_fail,evidence
-T01,Normal input,Valid input and successful status update,Validation passed and status changed to open,PASS,npm test output
-T02,Missing or empty input,Missing application ID rejected,Validation rejected missing application ID,PASS,npm test output
-T03,Constraint violation,Viewer cannot change application status,Unauthorized transition rejected and status remained pending,PASS,npm test output
+T01,Normal candidate input,Valid input and successful candidate transition,Validation passed; Pending changed to Open,PASS,npm.cmd test output
+T02,Missing application ID,Missing application ID rejected,Validation rejected missing application ID,PASS,npm.cmd test output
+T03,Viewer permission,Viewer must not change candidate status,Unauthorized transition rejected; status unchanged,PASS,npm.cmd test output
+T04,Valid recruiter transition,Recruiter can move from Available to Reviewing,Recruiter state changed to Reviewing,PASS,npm.cmd test output
+T05,Invalid recruiter transition,Available cannot move directly to Decision Pending,Invalid transition rejected; state unchanged,PASS,npm.cmd test output

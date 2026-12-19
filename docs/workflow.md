@@ -1,52 +1,92 @@
-# Candidate Application Workflow
+# Candidate and Recruiter Workflow
 
-## 1. Workflow States
+## 1. Overview
 
-- **Pending:** Application is waiting for review.
-- **Open:** Application is active and being processed.
-- **Closed:** Application has been completed or closed.
+This project simulates a recruitment portal with two separate workflow models:
 
-## 2. State Transitions
+1. Candidate application workflow.
+2. Recruiter activity workflow.
+
+Both workflows use role-based transition permissions.
+
+## 2. Candidate Application Workflow
 
 ```text
-                 Recruiter
-                    |
-                    v
-              +-----------+
-              |  Pending  |
-              +-----------+
-                /       \
-               v         v
-          +--------+  +--------+
-          |  Open  |  | Closed |
-          +--------+  +--------+
+             +-----------+
+             |  Pending  |
+             +-----------+
+                /     \
+               v       v
+          +--------+ +--------+
+          |  Open  | | Closed |
+          +--------+ +--------+
               |
-              | Recruiter
               v
           +--------+
           | Closed |
           +--------+
-
-Viewer: Read-only access.
-Recruiter: Can view and update application status.
-
-Closed applications are treated as terminal states.
 ```
 
-## 3. Permission Rules
+### Candidate Transitions
 
-| Reviewer Role | View | Change Status |
+| From | To | Permission |
 |---|---|---|
-| Recruiter | Yes | Yes |
-| Viewer | Yes | No |
+| Pending | Open | Recruiter |
+| Pending | Closed | Recruiter |
+| Open | Closed | Recruiter |
+| Closed | None | No transition |
 
-## 4. Workflow Restrictions
+## 3. Recruiter Workflow
 
-- Only recruiters can change application status.
-- Pending applications can move to Open or Closed.
-- Open applications can move to Closed.
-- Closed applications cannot be reopened.
+```text
++-----------+       +-----------+
+| Available | ----> | Reviewing |
++-----------+       +-----------+
+                         |
+                         v
+                  +-----------------+
+                  | Decision Pending|
+                  +-----------------+
+                         |
+                         v
+                    +-----------+
+                    | Available |
+                    +-----------+
+```
 
-## 5. Assumptions
+### Recruiter Transitions
 
-These workflow rules are proposed for this simulation because the supplied practice dataset does not define exact transition or permission rules.
+| From | To | Permission |
+|---|---|---|
+| Available | Reviewing | Recruiter |
+| Reviewing | Decision Pending | Recruiter |
+| Decision Pending | Available | Recruiter |
+
+These recruiter states are synthetic design examples introduced because the original practice dataset does not contain recruiter activity states.
+
+## 4. Permission Model
+
+| Role | View Applications | Change Candidate State | Change Recruiter State |
+|---|---|---|---|
+| Recruiter | Yes | Yes | Yes |
+| Viewer | Yes | No | No |
+
+## 5. Validation
+
+The automated test suite checks:
+
+- T01: Normal candidate input.
+- T02: Missing application ID.
+- T03: Viewer permission restriction.
+- T04: Valid recruiter transition.
+- T05: Invalid recruiter transition.
+
+All five tests passed during the recorded test run.
+
+## 6. Assumptions
+
+- Candidate statuses are taken from the supplied practice data.
+- Recruiter states are proposed synthetic workflow states.
+- Only recruiters can perform workflow transitions.
+- Viewers have read-only access.
+- The recruiter workflow is simulated separately from the original candidate records.

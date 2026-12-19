@@ -1,13 +1,11 @@
 
-const {
-    validateApplication
-} = require("../src/validation");
+const { validateApplication } = require("../src/validation");
 
 const {
-    updateApplicationStatus
+    updateApplicationStatus,
+    updateRecruiterState
 } = require("../src/workflow");
 
-// Helper function to display test results
 function runTest(testId, testName, testFunction) {
     try {
         const result = testFunction();
@@ -22,12 +20,10 @@ function runTest(testId, testName, testFunction) {
         console.log(`\n${testId}: ${testName}`);
         console.log("ERROR:", error.message);
         console.log("Result: FAIL");
-
         return false;
     }
 }
 
-// Sample valid application for testing
 const validApplication = {
     application_id: "APPLICATION-0025",
     role: "owner",
@@ -37,15 +33,20 @@ const validApplication = {
 };
 
 let passedTests = 0;
-let totalTests = 3;
+const totalTests = 5;
 
-// T01: Normal input
-if (runTest("T01", "Normal input", () => {
+function recordTest(id, name, testFunction) {
+    if (runTest(id, name, testFunction)) {
+        passedTests++;
+    }
+}
+
+// T01: Normal candidate input
+recordTest("T01", "Normal candidate input", () => {
     const validation = validateApplication(validApplication);
-
     const applications = [{ ...validApplication }];
 
-    const workflowResult = updateApplicationStatus(
+    const result = updateApplicationStatus(
         applications,
         "APPLICATION-0025",
         "open",
@@ -53,23 +54,21 @@ if (runTest("T01", "Normal input", () => {
     );
 
     const passed =
-        validation.valid === true &&
-        workflowResult.success === true &&
+        validation.valid &&
+        result.success &&
         applications[0].status === "open";
 
     return {
-        expected: "Valid input and successful status update",
+        expected: "Valid input and successful candidate transition",
         observed: passed
-            ? "Validation passed; status changed to open"
-            : "Validation or status update failed",
+            ? "Validation passed; Pending changed to Open"
+            : "Candidate validation or transition failed",
         passed
     };
-})) {
-    passedTests++;
-}
+});
 
-// T02: Missing or empty input
-if (runTest("T02", "Missing or empty input", () => {
+// T02: Missing input
+recordTest("T02", "Missing application ID", () => {
     const incompleteApplication = {
         ...validApplication,
         application_id: ""
@@ -78,7 +77,7 @@ if (runTest("T02", "Missing or empty input", () => {
     const result = validateApplication(incompleteApplication);
 
     const passed =
-        result.valid === false &&
+        !result.valid &&
         result.errors.some(error =>
             error.includes("application_id is required")
         );
@@ -90,12 +89,10 @@ if (runTest("T02", "Missing or empty input", () => {
             : "Missing application ID was not rejected",
         passed
     };
-})) {
-    passedTests++;
-}
+});
 
-// T03: Constraint violation
-if (runTest("T03", "Constraint violation", () => {
+// T03: Viewer permission
+recordTest("T03", "Viewer cannot update candidate status", () => {
     const applications = [{ ...validApplication }];
 
     const result = updateApplicationStatus(
@@ -106,21 +103,60 @@ if (runTest("T03", "Constraint violation", () => {
     );
 
     const passed =
-        result.success === false &&
+        !result.success &&
         applications[0].status === "pending";
 
     return {
-        expected: "Viewer must not change application status",
+        expected: "Viewer must not change candidate status",
         observed: passed
             ? "Unauthorized transition rejected; status unchanged"
-            : "Unauthorized transition was not correctly rejected",
+            : "Viewer permission restriction failed",
         passed
     };
-})) {
-    passedTests++;
-}
+});
 
-// Final summary
+// T04: Valid recruiter transition
+recordTest("T04", "Valid recruiter state transition", () => {
+    const result = updateRecruiterState(
+        "available",
+        "reviewing",
+        "recruiter"
+    );
+
+    const passed =
+        result.success &&
+        result.currentState === "reviewing";
+
+    return {
+        expected: "Recruiter can move from Available to Reviewing",
+        observed: passed
+            ? "Recruiter state changed to Reviewing"
+            : "Recruiter transition failed",
+        passed
+    };
+});
+
+// T05: Invalid recruiter transition
+recordTest("T05", "Invalid recruiter state transition", () => {
+    const result = updateRecruiterState(
+        "available",
+        "decision_pending",
+        "recruiter"
+    );
+
+    const passed =
+        !result.success &&
+        result.currentState === "available";
+
+    return {
+        expected: "Available cannot move directly to Decision Pending",
+        observed: passed
+            ? "Invalid transition rejected; state unchanged"
+            : "Invalid recruiter transition was accepted",
+        passed
+    };
+});
+
 console.log("\n----------------------------");
 console.log(`Tests passed: ${passedTests}/${totalTests}`);
 console.log("----------------------------");

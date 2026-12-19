@@ -1,10 +1,17 @@
 # SWYNEX – Candidate Workflow Design
 
-## Project Overview
+## 1. Project Overview
 
-This project demonstrates a basic candidate application workflow using JavaScript and CSV data. It includes application validation, role-based permissions, status transitions, and data-processing reports.
+This project demonstrates a simulated recruitment portal workflow using JavaScript and fictional practice data.
 
-## Project Structure
+It models two workflows:
+
+- Candidate application states and transitions.
+- Recruiter activity states and transitions.
+
+It also includes role-based permissions, input validation, automated testing, and CSV processing.
+
+## 2. Project Structure
 
 ```text
 SWYNEX-Design-candidate-workflow/
@@ -24,85 +31,145 @@ SWYNEX-Design-candidate-workflow/
 │
 ├── docs/
 │   ├── schema.md
-│   └── workflow.md
+│   ├── workflow.md
+│   └── evidence/
 │
 ├── README.md
 ├── package.json
 └── package-lock.json
 ```
 
-## Features
+## 3. Tools and Technologies
 
-- Reads application records from CSV.
-- Validates required fields and data constraints.
-- Checks application status transitions.
-- Implements recruiter and viewer permissions.
-- Generates processed data and validation reports.
-- Includes automated test cases.
+- JavaScript (Node.js)
+- CSV input and output
+- csv-parse
+- csv-stringify
+- Git and GitHub
+- Visual Studio Code
 
-## Workflow Rules
+## 4. Workflow Design
 
-- Pending applications can move to Open or Closed.
-- Open applications can move to Closed.
-- Closed applications are terminal.
-- Recruiters can view and update application statuses.
-- Viewers have read-only access.
+### Candidate States
 
-These rules are proposed assumptions for this workflow simulation.
+- Pending
+- Open
+- Closed
 
-## Requirements
+Permitted transitions:
+
+- Pending → Open
+- Pending → Closed
+- Open → Closed
+
+Closed is a terminal state.
+
+### Recruiter States
+
+- Available
+- Reviewing
+- Decision Pending
+
+Permitted transitions:
+
+- Available → Reviewing
+- Reviewing → Decision Pending
+- Decision Pending → Available
+
+These recruiter states are proposed synthetic design examples, not fields in the supplied practice data.
+
+## 5. Permission Rules
+
+| Role | View Applications | Change Candidate State | Change Recruiter State |
+|---|---|---|---|
+| Recruiter | Yes | Yes | Yes |
+| Viewer | Yes | No | No |
+
+## 6. Input and Output
+
+The original practice data is stored in `data/original/`.
+
+The processing script:
+
+1. Reads the original CSV.
+2. Validates application records.
+3. Identifies valid and invalid records.
+4. Generates processed application data.
+5. Generates a validation report.
+
+Generated files are stored in `data/output/`.
+
+The original input files are preserved.
+
+## 7. Validation and Testing
+
+Five automated test cases are included:
+
+| Test | Description |
+|---|---|
+| T01 | Normal candidate input |
+| T02 | Missing application ID |
+| T03 | Viewer permission restriction |
+| T04 | Valid recruiter transition |
+| T05 | Invalid recruiter transition |
+
+**Recorded test result: 5/5 passed.**
+
+Test evidence is stored in `docs/evidence/`.
+
+The supplied practice dataset contains 24 records. All 24 fail date validation because their submitted dates are placeholders rather than valid ISO date/time values. The original data has not been modified.
+
+## 8. Installation and Setup
+
+Requirements:
 
 - Node.js
 - npm
 
-## Installation
-
-Install the required dependencies:
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-## Running the Project
+## 9. Running the Project
 
-Run the data-processing script:
+Run data processing:
 
 ```bash
 npm start
 ```
 
-This generates:
-
-- `data/output/processed-data.csv`
-- `data/output/data-validation-report.csv`
-
-## Running Tests
-
-Execute the automated tests:
+Run automated tests:
 
 ```bash
 npm test
 ```
 
-The test suite covers:
+## 10. Assumptions
 
-1. Normal input.
-2. Missing or empty input.
-3. Unauthorized status change.
+- Recruiter permissions are determined by the `reviewer_role` field.
+- Recruiters can update workflow states.
+- Viewers have read-only access.
+- Recruiter activity states are proposed synthetic examples.
+- Candidate ownership cannot be verified because candidate identity information is not supplied.
 
-## Validation Results
+## 11. Limitations
 
-The test suite successfully passed all three test cases (3/3).
+- The project uses CSV files rather than a production database.
+- It does not implement real authentication or a user interface.
+- Recruiter activity is simulated separately.
+- The supplied date placeholders are invalid and have not been replaced with invented dates.
 
-The supplied practice dataset contains 24 records. All 24 records fail date validation because their submitted dates are placeholders rather than valid ISO date/time values. The original dataset is preserved.
+## 12. Reproducibility
 
-## Assumptions and Limitations
+A reviewer can reproduce the project by:
 
-- Reviewer permissions are based on the `reviewer_role` field.
-- Recruiters can update statuses; viewers cannot.
-- Candidate-specific ownership cannot be checked because the dataset does not contain candidate identity information.
-- The workflow is a simulation and does not include a database, authentication system, or user interface.
+1. Installing Node.js.
+2. Cloning the repository.
+3. Running `npm install`.
+4. Running `npm start`.
+5. Running `npm test`.
+6. Reviewing the generated CSV files and test evidence.
 
-## Reproducibility
-
-The project can be reproduced by installing dependencies, running `npm start`, and running `npm test` from the project directory.
+All practice inputs are fictional and intended for learning and simulation only.

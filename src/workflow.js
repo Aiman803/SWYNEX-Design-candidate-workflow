@@ -1,21 +1,20 @@
 
 const {
-    canTransition
+    canTransition,
+    canTransitionRecruiterState
 } = require("./permission");
 
-// Update an application's status
+// Update candidate application status
 function updateApplicationStatus(
     applications,
     applicationId,
     nextStatus,
     reviewerRole
 ) {
-    // Find application
     const application = applications.find(
         app => app.application_id === applicationId
     );
 
-    // Check if application exists
     if (!application) {
         return {
             success: false,
@@ -23,14 +22,12 @@ function updateApplicationStatus(
         };
     }
 
-    // Check permission and transition rules
     const result = canTransition(
         application.status,
         nextStatus,
         reviewerRole
     );
 
-    // Stop if transition is not allowed
     if (!result.allowed) {
         return {
             success: false,
@@ -38,16 +35,43 @@ function updateApplicationStatus(
         };
     }
 
-    // Update application status
     application.status = nextStatus;
 
     return {
         success: true,
-        message: "Application status updated successfully.",
+        message: result.message,
         application
     };
 }
 
+// Update recruiter workflow state
+function updateRecruiterState(
+    currentState,
+    nextState,
+    reviewerRole
+) {
+    const result = canTransitionRecruiterState(
+        currentState,
+        nextState,
+        reviewerRole
+    );
+
+    if (!result.allowed) {
+        return {
+            success: false,
+            message: result.message,
+            currentState
+        };
+    }
+
+    return {
+        success: true,
+        message: result.message,
+        currentState: nextState
+    };
+}
+
 module.exports = {
-    updateApplicationStatus
+    updateApplicationStatus,
+    updateRecruiterState
 };
